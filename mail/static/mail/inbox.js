@@ -49,8 +49,33 @@ function load_mailbox(mailbox) {
         item.innerHTML = `
           <strong>${email.subject}</strong> - ${email.sender} <br>
           <small>${email.timestamp}</small>
+          <button class="archiveButton" data-id="${email.id}" data-archived="${
+          email.archived
+        }">
+  ${email.archived ? "Unarchive" : "Archive"} Email
+</button>
+
         `;
         container.appendChild(item);
+      });
+
+      //code for adding archive button and its functionality
+
+      document.querySelectorAll(".archiveButton").forEach((button) => {
+        button.addEventListener("click", () => {
+          const emailId = button.dataset.id;
+          const isArchived = button.dataset.archived === "true";
+
+          fetch(`/emails/${emailId}`, {
+            method: "PUT",
+            body: JSON.stringify({
+              archived: !isArchived,
+            }),
+          }).then(() => {
+            load_mailbox("inbox");
+            // or 'archive' depending on context
+          });
+        });
       });
     });
 }
